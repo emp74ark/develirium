@@ -35,8 +35,8 @@ Stop and ask the user when a loop reaches its limit. Do not lower the bar to get
 | --------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `useWorktree`                                 | `true`    | `true`: work in `.worktrees/<branch>`. `false`: create the branch in the current checkout, which must be clean.        |
 | `models.<role>`                               | `default` | Model per role (`planner`, `reviewer`, `implementer`). `default` means the provider's session model.                   |
-| `providers.<name>.models.<role>`              | `models`  | Per-provider override. Claude takes model names or aliases, Junie a reasoning-depth hint (`low`, `medium`, `high`).    |
-| `providers.claude.models.implementerFallback` | `sonnet`  | Claude only: model for the last implementation attempt after 2 failed reviews.                                         |
+| `providers.<name>.models.<role>`              | `models`  | Per-provider override. Claude takes model names or aliases, Junie a reasoning-depth hint (`low`, `medium`, `high`), Antigravity a model tier (`inherit`, `pro`, `flash`, `flash_lite`). |
+| `providers.<name>.models.implementerFallback` | unset     | Claude (`providers.claude.models.implementerFallback`) and Antigravity (`providers.antigravity.models.implementerFallback`): model for the last implementation attempt after 2 failed reviews. |
 
 ## Step 1: Check prerequisites
 

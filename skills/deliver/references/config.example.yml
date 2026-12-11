@@ -20,7 +20,9 @@ providers:
       implementer: 'low'
   antigravity:
     # Model tier ('inherit', 'pro', 'flash', 'flash_lite'). 'default' inherits session model.
+    # Recommended Antigravity session model: Orchestrator (Neon planner + Hydrogen executor).
     models:
-      planner: 'flash'
-      reviewer: 'flash'
-      implementer: 'flash_lite'
+      planner: 'pro'
+      reviewer: 'pro'
+      implementer: 'flash'
+      implementerFallback: 'pro'

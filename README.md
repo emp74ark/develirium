@@ -1,8 +1,8 @@
 # DEVELIRIUM
 
-The `deliver` workflow for Claude Code and Junie.
+The `deliver` workflow for Claude Code, Junie, and Antigravity.
 
-`deliver` takes a GitHub issue or a handwritten task through to a pull request: evaluate, plan, review the plan, implement with TDD, review the implementation, open the PR, and watch CI. With Claude Code the orchestrator routes work to four subagents (planner, plan reviewer, implementer, implementation reviewer). With Junie you play every role yourself, one step at a time. The orchestrator never merges.
+`deliver` takes a GitHub issue or a handwritten task through to a pull request: evaluate, plan, review the plan, implement with TDD, review the implementation, open the PR, and watch CI. With Claude Code and Antigravity the orchestrator routes work to four subagents (planner, plan reviewer, implementer, implementation reviewer). With Junie (or Antigravity fallback) you play every role yourself, one step at a time. The orchestrator never merges.
 
 ## Claude Code
 
@@ -90,6 +90,8 @@ Run `/deliver:install` in Antigravity (or run `bash skills/deliver/scripts/insta
 
 The orchestrator runs the four subagents in `agents/` when Antigravity can spawn them, otherwise it plays each role itself.
 
+Recommended session model: **Orchestrator** (Neon planner + Hydrogen executor), with default subagent tiers `pro` for planner and reviewer, `flash` for implementer, and `pro` fallback (`implementerFallback`) after 2 failed implementation reviews.
+
 ### Config (`.agents/config.yml`, overridden by `.agents/config.local.yml`)
 
 | Key | Default | Effect |
@@ -99,7 +101,8 @@ The orchestrator runs the four subagents in `agents/` when Antigravity can spawn
 | `providers.claude.models.<role>` | `models` | Claude override: aliases such as `sonnet`, `opus`, `haiku`. |
 | `providers.claude.models.implementerFallback` | `sonnet` | Claude: model for the last implementation attempt after 2 failed reviews. |
 | `providers.junie.models.<role>` | `models` | Junie: reasoning-depth hint (`low`, `medium`, `high`) per role. |
-| `providers.antigravity.models.<role>` | `models` | Antigravity: model tier (`inherit`, `pro`, `flash`, `flash_lite`) or reasoning-depth hint per role. |
+| `providers.antigravity.models.<role>` | `models` | Antigravity: model tier (`inherit`, `pro`, `flash`, `flash_lite`) per role. |
+| `providers.antigravity.models.implementerFallback` | `pro` | Antigravity: model tier for the last implementation attempt after 2 failed reviews. |
 
 ## Layout
 
@@ -144,7 +147,7 @@ plugins/deliver/                         # Claude Code plugin
 └── scripts/                             # install.sh, gh-status.sh, session-stats.sh
 ```
 
-`workflow.md` holds all rules; the provider skill (Claude `run/SKILL.md` or Junie `SKILL.md`) only says how to run them.
+`workflow.md` holds all rules; the provider skill (Claude `run/SKILL.md`, Junie `SKILL.md`, or Antigravity `skills/deliver/SKILL.md`) only says how to run them.
 
 ## Versioning
 

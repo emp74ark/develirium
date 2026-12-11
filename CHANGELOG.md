@@ -9,6 +9,16 @@ consumer(s) it applies to. Versions follow [semver](https://semver.org):
 patch for behavior-preserving fixes, minor for backward-compatible
 additions, major for breaking changes.
 
+## 0.5.0
+
+- **Antigravity.** Updated default subagent model tiers (`planner: 'pro'`,
+  `reviewer: 'pro'`, `implementer: 'flash'`), added `implementerFallback: 'pro'`
+  for Step 8 escalation after 2 failed implementation reviews, and documented
+  Antigravity's Orchestrator mode (Neon planner + Hydrogen executor) in
+  `skills/deliver/SKILL.md`.
+- **All consumers.** Synced `providers.antigravity` into Claude and Junie
+  `config.example.yml` templates and updated `workflow.md` and `README.md` docs.
+
 ## 0.4.0
 
 - **Antigravity (new).** Added Google Antigravity support. The repo root is an

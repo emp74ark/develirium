@@ -29,7 +29,11 @@ You are the orchestrator (Steps 1–3, 6, and 9–11): manage git and `gh`, coor
 1. **Subagents mode (preferred):** When your environment supports spawning subagents (`invoke_subagent`), spawn the subagent named in the table. Pass `Model` from `providers.antigravity.models.<key>` in `.agents/config.yml` (e.g. `inherit`, `pro`, `flash`, `flash_lite`; omit or use `inherit` when set to `default`). Pass paths, not contents: the absolute path of the working directory, the workflow file [workflow.md](./references/workflow.md), the profile, and the step's specific inputs.
 2. **Single-agent mode (fallback):** If subagents cannot be spawned, play each role yourself: read its agent definition in `../../agents/<name>.md` first, and work strictly as that role until the step is complete. When self-reviewing (Steps 5 and 8), always re-read files from disk rather than relying on memory.
 
-`providers.antigravity.models` in `.agents/config.yml` specifies the subagent model tier (`inherit`, `pro`, `flash`, `flash_lite`): for example, `flash` for planner and reviewer, and `flash_lite` for implementer.
+`providers.antigravity.models` in `.agents/config.yml` specifies the subagent model tier (`inherit`, `pro`, `flash`, `flash_lite`): default is `pro` for planner and reviewer, `flash` for implementer, and `implementerFallback: 'pro'` for escalation after 2 failed implementation reviews.
+
+#### Orchestrator mode
+
+Recommended session model: **Orchestrator** (Neon planner + Hydrogen executor). In Orchestrator sessions, the conversation starts in read-only Plan Mode; exit plan mode (`exit_plan_mode`) to run the workflow steps on the executor while subagents use their configured `providers.antigravity.models.<key>` tiers. Because `inherit` (or `default`) resolves to the active turn's model (the executor after exiting plan mode), explicit tiers (`pro` / `flash`) are recommended.
 
 ## Steps
 
@@ -56,7 +60,7 @@ You are the orchestrator (Steps 1–3, 6, and 9–11): manage git and `gh`, coor
    - On `BLOCKED`, resolve from the plan if possible, otherwise ask the user.
 
 8. **Review the implementation.**
-   - *Subagent:* Spawn `implementation-reviewer` with the working directory, the plan path, and the task text. On `CHANGES_REQUESTED`, spawn `implementer` with the findings, then review again. At most 2 fix rounds.
+   - *Subagent:* Spawn `implementation-reviewer` with the working directory, the plan path, and the task text. On `CHANGES_REQUESTED`, spawn `implementer` with the findings, then review again. After 2 failed fix rounds, spawn `implementer` once more with `Model` set to `providers.antigravity.models.implementerFallback` (when configured, e.g. `pro`). If the review still fails, show the findings to the user and stop.
    - *Fallback:* Work as the **implementation reviewer** and follow Step 8 of the shared workflow. Freshly inspect `git diff origin/<base>...HEAD` and run verification commands. If changes are requested, switch to **implementer** to fix and re-review.
 
 9. **Open the pull request.** Follow Step 9 of the shared workflow.
