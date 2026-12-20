@@ -6,7 +6,7 @@ Copy this file to `.agents/deliver.profile.md` and edit it. The deliver workflow
 
 - Base branch: `main`
 - Branch prefix: `<repo-name>`
-- Rules files: `AGENTS.md`, `CLAUDE.md` (every role reads those that exist; also follow the subsystem rules files they point to)
+- Rules files: `AGENTS.md`, `CLAUDE.md` (list only canonical rules files and omit redirect shims such as a short file pointing to `.agents/AGENTS.md`; every role reads those that exist unless already loaded in its system context, and follows the subsystem rules files they point to)
 - Commit rules: Conventional Commits (`<type>(<scope>): <summary>`, imperative, at most 72 characters)
 - Attribution: follow the rules files; add none when they say nothing
 

@@ -10,7 +10,7 @@ effort: medium
 
 Read the shared workflow first: `references/workflow.md` in this skill's folder. It holds the steps, checklists, loop limits, and verification rules. The project profile, `.agents/deliver.profile.md`, holds the project's commands, plan location, and required checks. This skill only says how to run the workflow in Junie.
 
-Read `AGENTS.md` if it exists, then the profile (`.agents/deliver.profile.md`), then the shared workflow. The workflow holds the steps, checklists, loop limits, and verification rules.
+Read `AGENTS.md` if it exists (unless it, or the canonical file a redirect shim points to, is already loaded in your system context), then the profile (`.agents/deliver.profile.md`), then the shared workflow. The workflow holds the steps, checklists, loop limits, and verification rules.
 
 Input: a task description, an issue number, or an issue URL.
 

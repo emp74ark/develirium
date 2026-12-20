@@ -7,7 +7,7 @@ description: 'Deliver a GitHub issue or a handwritten task end to end: evaluate 
 
 Read the shared workflow first: [workflow.md](./references/workflow.md) in this skill's folder. It holds the steps, checklists, loop limits, and verification rules. The project profile, `.agents/deliver.profile.md`, holds the project's commands, plan location, and required checks. This skill describes how to run the workflow in Antigravity.
 
-Read `AGENTS.md` (or `GEMINI.md`) if it exists, then the profile, then the shared workflow.
+Read `AGENTS.md` (or `GEMINI.md`) if it exists (unless it, or the canonical file a redirect shim points to, is already loaded in your system context), then the profile, then the shared workflow.
 
 Input: a task description, an issue number, or an issue URL.
 

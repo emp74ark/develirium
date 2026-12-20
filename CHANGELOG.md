@@ -9,6 +9,18 @@ consumer(s) it applies to. Versions follow [semver](https://semver.org):
 patch for behavior-preserving fixes, minor for backward-compatible
 additions, major for breaking changes.
 
+## 0.6.1
+
+- **All consumers.** Updated `/deliver:install` instructions (Claude Code,
+  Junie, and Antigravity) to inspect candidate rules files (including
+  `.agents/AGENTS.md`, `AGENTS.md`, `CLAUDE.md`, and Antigravity's
+  `GEMINI.md`), list only canonical files in `Rules files:`, and omit short
+  redirect shims. Updated `profile.example.md` and `nx-monorepo.profile.md`
+  templates with the same guidance, and clarified in `workflow.md` and the
+  Junie/Antigravity orchestrator skills to skip re-reading rules files
+  already loaded in system context. Existing `.agents/deliver.profile.md`
+  files are not modified automatically.
+
 ## 0.6.0
 
 - **All consumers.** Added optional `baseBranch` and `prTargetBranch` keys
