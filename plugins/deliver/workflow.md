@@ -34,13 +34,20 @@ Stop and ask the user when a loop reaches its limit. Do not lower the bar to get
 | Key                                           | Default   | Effect                                                                                                                  |
 | --------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `useWorktree`                                 | `true`    | `true`: work in `.worktrees/<branch>`. `false`: create the branch in the current checkout, which must be clean.        |
+| `baseBranch`                                  | unset     | Optional source branch to create the feature branch from in Step 3. Unset falls back to the profile's `Base branch`, then the git default branch (`origin/HEAD`). |
+| `prTargetBranch`                              | unset     | Optional PR target branch for Step 8 review diffs/logs and Step 9 `gh pr create --base`. Unset falls back to the resolved `<base>`. |
 | `models.<role>`                               | `default` | Model per role (`planner`, `reviewer`, `implementer`). `default` means the provider's session model.                   |
 | `providers.<name>.models.<role>`              | `models`  | Per-provider override. Claude takes model names or aliases, Junie a reasoning-depth hint (`low`, `medium`, `high`), Antigravity a model tier (`inherit`, `pro`, `flash`, `flash_lite`). |
 | `providers.<name>.models.implementerFallback` | unset     | Claude (`providers.claude.models.implementerFallback`) and Antigravity (`providers.antigravity.models.implementerFallback`): model for the last implementation attempt after 2 failed reviews. |
 
+Branch resolution (resolved once in Step 1; `.agents/config.local.yml` overrides `.agents/config.yml`, and empty or unset values fall through):
+
+- `<base>`: `baseBranch` (settings) → `Base branch` (profile) → git remote default branch (`git symbolic-ref --short refs/remotes/origin/HEAD | sed 's|^origin/||'`, or, if `refs/remotes/origin/HEAD` is unset, the non-`(unknown)` `HEAD branch:` value from `git remote show origin`). If none yields a branch name, stop in Step 1 and ask the user to set `baseBranch` in `.agents/config.yml` or `Base branch` in `.agents/deliver.profile.md`.
+- `<target>`: `prTargetBranch` (settings) → `<base>`.
+
 ## Step 1: Check prerequisites
 
-Read the settings and the profile.
+Read the settings and the profile. Resolve `<base>` and `<target>` using the branch resolution rules in Settings; stop with a clear message if `<base>` cannot be determined.
 
 Check the GitHub CLI with `scripts/gh-status.sh` from the plugin folder:
 
@@ -63,7 +70,7 @@ Branch name: `<branch prefix>-<issue>-<short-kebab-slug>`, or `<branch prefix>-<
 
 ## Step 3: Create the branch
 
-The base is the profile's base branch, `<base>` below.
+`<base>` is the resolved source branch and `<target>` is the resolved PR target branch from Settings. When `<target>` differs from `<base>`, also run `git fetch origin <target>` so a missing or misspelled `prTargetBranch` fails fast before creating the branch.
 
 `useWorktree: true`:
 
@@ -191,7 +198,9 @@ The implementer returns: the first line is `DONE` or `BLOCKED`. Then the files c
 
 ## Step 8: Review the implementation (implementation reviewer)
 
-Read the task, the plan, the profile, the rules files, and the subsystem docs for the changed code. Get the change with `git diff origin/<base>...HEAD` and `git log origin/<base>..HEAD --oneline`. The reviewer does not edit files or commit.
+Before running the reviewer, the orchestrator runs `git fetch origin <target>` (where `<target>` is the resolved PR target branch from Settings) so `origin/<target>` is current, and passes `<target>` to the reviewer.
+
+Read the task, the plan, the profile, the rules files, and the subsystem docs for the changed code. Get the change with `git diff origin/<target>...HEAD` and `git log origin/<target>..HEAD --oneline`. The reviewer does not edit files or commit.
 
 Run the profile's `all` command, and each `extra` command whose condition the change meets.
 
@@ -213,7 +222,7 @@ In the working directory:
 
 1. Apply the profile's plan frontmatter rule (for example, set `last_updated`) and commit if it changed.
 2. `git push -u origin <branch>`
-3. `gh pr create --base <base> --head <branch> --title "<title>" --body-file <file>`. The title follows the profile's commit format. The body has a summary, the test plan, `Closes #<issue>` when there is an issue, and, if the profile says so, a link to the plan file.
+3. `gh pr create --base <target> --head <branch> --title "<title>" --body-file <file>` (where `<target>` is the resolved PR target branch from Settings). The title follows the profile's commit format. The body has a summary, the test plan, `Closes #<issue>` when there is an issue, and, if the profile says so, a link to the plan file.
 
 Never merge the pull request.
 

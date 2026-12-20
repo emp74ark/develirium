@@ -37,7 +37,7 @@ Recommended session model: **Orchestrator** (Neon planner + Hydrogen executor). 
 
 ## Steps
 
-1. **Prerequisites.** Read the settings (`.agents/config.yml`, then `.agents/config.local.yml`) and the profile (`.agents/deliver.profile.md`). If the profile is missing, run the install skill (`/deliver:install`), or run [install.sh](./scripts/install.sh) from this skill's folder in the project root. Then stop and ask the user to fill in `.agents/deliver.profile.md`. Run [gh-status.sh](./scripts/gh-status.sh) from this skill's folder. Unless the status is `gh: ready`, stop and tell the user how to fix it.
+1. **Prerequisites.** Read the settings (`.agents/config.yml`, then `.agents/config.local.yml`) and the profile (`.agents/deliver.profile.md`). Resolve `<base>` and `<target>` as in Settings. If the profile is missing, run the install skill (`/deliver:install`), or run [install.sh](./scripts/install.sh) from this skill's folder in the project root. Then stop and ask the user to fill in `.agents/deliver.profile.md`. Run [gh-status.sh](./scripts/gh-status.sh) from this skill's folder. Unless the status is `gh: ready`, stop and tell the user how to fix it.
 
 2. **Read the task.** Follow Step 2 of the shared workflow. Ask the user in chat whether to open a GitHub issue for a handwritten task, and wait for the answer before proceeding.
 
@@ -60,8 +60,8 @@ Recommended session model: **Orchestrator** (Neon planner + Hydrogen executor). 
    - On `BLOCKED`, resolve from the plan if possible, otherwise ask the user.
 
 8. **Review the implementation.**
-   - *Subagent:* Spawn `implementation-reviewer` with the working directory, the plan path, and the task text. On `CHANGES_REQUESTED`, spawn `implementer` with the findings, then review again. After 2 failed fix rounds, spawn `implementer` once more with `Model` set to `providers.antigravity.models.implementerFallback` (when configured, e.g. `pro`). If the review still fails, show the findings to the user and stop.
-   - *Fallback:* Work as the **implementation reviewer** and follow Step 8 of the shared workflow. Freshly inspect `git diff origin/<base>...HEAD` and run verification commands. If changes are requested, switch to **implementer** to fix and re-review.
+   - *Subagent:* First run `git fetch origin <target>` (using the resolved `<target>` from Settings). Spawn `implementation-reviewer` with the working directory, the plan path, the task text, and the resolved `<target>` branch. On `CHANGES_REQUESTED`, spawn `implementer` with the findings, then review again. After 2 failed fix rounds, spawn `implementer` once more with `Model` set to `providers.antigravity.models.implementerFallback` (when configured, e.g. `pro`). If the review still fails, show the findings to the user and stop.
+   - *Fallback:* Work as the **implementation reviewer** and follow Step 8 of the shared workflow. Run `git fetch origin <target>` first, then freshly inspect `git diff origin/<target>...HEAD` and `git log origin/<target>..HEAD --oneline`, and run verification commands. If changes are requested, switch to **implementer** to fix and re-review.
 
 9. **Open the pull request.** Follow Step 9 of the shared workflow.
 
