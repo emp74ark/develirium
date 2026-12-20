@@ -28,7 +28,7 @@ You play every role yourself, one step at a time, in the order of the shared wor
 
 ## Steps
 
-1. **Prerequisites.** Read the settings (`.agents/config.yml`, then `.agents/config.local.yml`) and the profile. If the profile is missing, stop and tell the user to run the `install` skill first (`/deliver:install`), then edit `.agents/deliver.profile.md`. Run `bash scripts/gh-status.sh` from this skill's folder. Unless the status is `gh: ready`, stop and tell the user the fix.
+1. **Prerequisites.** Read the settings (`.agents/config.yml`, then `.agents/config.local.yml`) and the profile. Resolve `<base>` and `<target>` as in Settings. If the profile is missing, stop and tell the user to run the `install` skill first (`/deliver:install`), then edit `.agents/deliver.profile.md`. Run `bash scripts/gh-status.sh` from this skill's folder. Unless the status is `gh: ready`, stop and tell the user the fix.
 
 2. **Read the task.** Follow Step 2 of the shared workflow. Ask the user in chat whether to open a GitHub issue for a handwritten task, and wait for the answer before going on.
 
@@ -46,7 +46,7 @@ You play every role yourself, one step at a time, in the order of the shared wor
 7. **Implement.** Work as the **implementer** and follow Step 7 of the shared workflow for one delivery stage at a time, in order. On `BLOCKED`, resolve it from the plan if you can; otherwise ask the user.
 
 8. **Review the implementation.** Work as the **implementation reviewer** and follow Step 8 of the shared workflow. You are reviewing your own implementation, so start fresh:
-   1. Re-read the plan and run `git diff origin/<base>...HEAD` and `git log origin/<base>..HEAD --oneline`. Do not rely on what you remember writing.
+   1. Run `git fetch origin <target>` (using the resolved `<target>` from Settings), re-read the plan, and run `git diff origin/<target>...HEAD` and `git log origin/<target>..HEAD --oneline`. Do not rely on what you remember writing.
    2. Go through the checklist item by item and write down a verdict and findings for each before fixing anything.
    3. On `CHANGES_REQUESTED`, switch back to the **implementer** role, fix the findings, then review again. At most 2 fix rounds.
 

@@ -9,6 +9,16 @@ consumer(s) it applies to. Versions follow [semver](https://semver.org):
 patch for behavior-preserving fixes, minor for backward-compatible
 additions, major for breaking changes.
 
+## 0.6.0
+
+- **All consumers.** Added optional `baseBranch` and `prTargetBranch` keys
+  to `.agents/config.yml` (overridable in `.agents/config.local.yml`),
+  allowing separate branches for creating the feature branch (Step 3) and
+  reviewing/targeting the PR (Steps 8–9). When unset, `baseBranch` falls
+  back to the profile's `Base branch` and then the git remote default
+  branch (`origin/HEAD`), and `prTargetBranch` falls back to the resolved
+  `<base>`.
+
 ## 0.5.0
 
 - **Antigravity.** Updated default subagent model tiers (`planner: 'pro'`,

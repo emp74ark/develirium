@@ -1,6 +1,10 @@
 # Copy to .agents/config.yml. Personal overrides go in .agents/config.local.yml (git-ignored).
 useWorktree: true
 
+# Optional branch overrides (commented out = fall back to profile's Base branch, then git default branch).
+# baseBranch: 'main'
+# prTargetBranch: 'release'
+
 models:
   planner: 'default'
   reviewer: 'default'

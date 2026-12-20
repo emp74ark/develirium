@@ -48,14 +48,14 @@ Run every subagent in the foreground: each step depends on the previous one. Eve
 
 ### Steps
 
-1. **Prerequisites.** Use the settings and `gh` status above.
+1. **Prerequisites.** Use the settings and `gh` status above, and resolve `<base>` and `<target>` as in Settings.
 2. **Read the task.** Ask about opening an issue with AskUserQuestion.
 3. **Create the branch.** As in the shared workflow.
 4. **Plan.** Spawn `deliver:planner` with the task text or issue number, the working directory, and the branch name. On `NEEDS_CLARIFICATION`, put the questions to the user with AskUserQuestion, then spawn the planner again with the answers. If it says the task should not be done, tell the user and stop.
 5. **Review the plan.** Spawn `deliver:plan-reviewer` with the working directory, the plan path, and the task text. On `REVISE`, spawn `deliver:planner` with the findings, then review again.
 6. **Approve.** Ask the user with AskUserQuestion, then commit the plan as the shared workflow says.
 7. **Implement.** Spawn `deliver:implementer` once per delivery stage, in order, with the working directory, the plan path, and the stage. On `BLOCKED`, resolve it from the plan if you can; otherwise ask the user.
-8. **Review the implementation.** Spawn `deliver:implementation-reviewer` with the working directory, the plan path, and the task text. On `CHANGES_REQUESTED`, spawn `deliver:implementer` with the findings, then review again. After 2 failed rounds, spawn `deliver:implementer` once more with `model` set to `providers.claude.models.implementerFallback`. If the review still fails, show the findings to the user and stop.
+8. **Review the implementation.** First run `git fetch origin <target>` (using the resolved `<target>` from Settings). Spawn `deliver:implementation-reviewer` with the working directory, the plan path, the task text, and the resolved `<target>` branch. On `CHANGES_REQUESTED`, spawn `deliver:implementer` with the findings, then review again. After 2 failed rounds, spawn `deliver:implementer` once more with `model` set to `providers.claude.models.implementerFallback`. If the review still fails, show the findings to the user and stop.
 9. **Open the pull request.** As in the shared workflow.
 10. **Watch CI.** Run `gh pr checks <pr> --watch --fail-fast` with the Bash tool in the foreground, with `timeout: 600000`. If it times out while checks are still pending, run it again. Never run it in the background: the continuation would run on the session model, outside this skill. Fix rounds spawn `deliver:implementer` as in the shared workflow.
 11. **Report.** As in the shared workflow, then run:
