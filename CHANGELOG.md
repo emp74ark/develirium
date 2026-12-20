@@ -9,6 +9,23 @@ consumer(s) it applies to. Versions follow [semver](https://semver.org):
 patch for behavior-preserving fixes, minor for backward-compatible
 additions, major for breaking changes.
 
+## 0.7.0
+
+- **All consumers.** Added a lightweight fast-path for small, self-contained
+  1–2 file tasks (single package, no schema/API/security/architecture changes,
+  clear acceptance criteria, no extra specs/ADRs). Fast-path is selected via
+  lightweight Step 2 text-only triage or explicitly with `--quick` (with
+  `--full` forcing the full pipeline; flags are parsed from invocation
+  arguments only, never from untrusted issue text). Fast-path skips plan
+  persistence (Step 4) and `plan-reviewer` (Step 5) while keeping Step 6
+  inline confirmation, a single Step 7 `implementer` pass (with
+  `BLOCKED` / `Escalate: full-pipeline` bailout back to Step 4 if scope
+  grows), mandatory Step 8 `implementation-reviewer`, Step 9 PR creation
+  (noting `Mode: fast-path (no plan file)`), and Step 10 CI watching.
+  Updated all three `workflow.md` copies, both `implementer.md` agent
+  definitions (Claude Code and Antigravity), all three orchestrator skills,
+  and both READMEs.
+
 ## 0.6.2
 
 - **Claude Code and Antigravity.** Added a compact **Stage Context Brief**
