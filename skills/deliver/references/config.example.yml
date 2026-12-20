@@ -23,10 +23,12 @@ providers:
       reviewer: 'high'
       implementer: 'low'
   antigravity:
-    # Model tier ('inherit', 'pro', 'flash', 'flash_lite'). 'default' inherits session model.
+    # Exact agy model string with thinking level (e.g. 'Gemini Neon (Medium)', 'Gemini Helium (Medium)',
+    # 'Gemini Hydrogen (Medium)', 'Gemini Carbon (High)') or tier ('inherit', 'pro', 'flash', 'flash_lite').
+    # 'default' inherits session model. Personal per-project overrides go in .agents/config.local.yml.
     # Recommended Antigravity session model: Orchestrator (Neon planner + Hydrogen executor).
     models:
-      planner: 'pro'
-      reviewer: 'pro'
-      implementer: 'flash'
-      implementerFallback: 'pro'
+      planner: 'Gemini Neon (Medium)'
+      reviewer: 'Gemini Neon (Medium)'
+      implementer: 'Gemini Helium (Medium)'
+      implementerFallback: 'Gemini Neon (Medium)'

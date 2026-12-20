@@ -83,7 +83,19 @@ From a local clone, run `scripts/install.sh antigravity` (uses `agy plugin insta
 
 ### Set up a project
 
-Run `/deliver:install` in Antigravity (or run `bash skills/deliver/scripts/install.sh` from your project root). It creates `.agents/deliver.profile.md` and `.agents/config.yml` and never overwrites existing files. Fill in the profile.
+Run `/deliver:install` in Antigravity (or run `bash skills/deliver/scripts/install.sh` from your project root). It creates `.agents/deliver.profile.md` when missing, creates `.agents/config.yml` (or merges any missing provider sections into an existing `.agents/config.yml` without overwriting existing settings), and adds `/.worktrees/` and `/.agents/config.local.yml` to `.gitignore`. Fill in the profile.
+
+Because existing `providers.antigravity` settings are never overwritten, put personal per-project model overrides in `.agents/config.local.yml` (git-ignored) if a project has different `.agents/config.yml` defaults:
+
+```yaml
+providers:
+  antigravity:
+    models:
+      planner: 'Gemini Neon (Medium)'
+      reviewer: 'Gemini Neon (Medium)'
+      implementer: 'Gemini Helium (Medium)'
+      implementerFallback: 'Gemini Neon (Medium)'
+```
 
 ### Use
 
@@ -96,7 +108,7 @@ Run `/deliver:install` in Antigravity (or run `bash skills/deliver/scripts/insta
 
 The orchestrator runs the four subagents in `agents/` when Antigravity can spawn them, otherwise it plays each role itself.
 
-Recommended session model: **Orchestrator** (Neon planner + Hydrogen executor), with default subagent tiers `pro` for planner and reviewer, `flash` for implementer, and `pro` fallback (`implementerFallback`) after 2 failed implementation reviews.
+Recommended session model: **Orchestrator** (Neon planner + Hydrogen executor), with default subagent models `'Gemini Neon (Medium)'` for planner and reviewer, `'Gemini Helium (Medium)'` for implementer, and `'Gemini Neon (Medium)'` fallback (`implementerFallback`) after 2 failed implementation reviews (abstract tiers `inherit`, `pro`, `flash`, `flash_lite` also remain supported).
 
 ### Config (`.agents/config.yml`, overridden by `.agents/config.local.yml`)
 
@@ -109,8 +121,8 @@ Recommended session model: **Orchestrator** (Neon planner + Hydrogen executor), 
 | `providers.claude.models.<role>` | `models` | Claude override: aliases such as `sonnet`, `opus`, `haiku`. |
 | `providers.claude.models.implementerFallback` | `sonnet` | Claude: model for the last implementation attempt after 2 failed reviews. |
 | `providers.junie.models.<role>` | `models` | Junie: reasoning-depth hint (`low`, `medium`, `high`) per role. |
-| `providers.antigravity.models.<role>` | `models` | Antigravity: model tier (`inherit`, `pro`, `flash`, `flash_lite`) per role. |
-| `providers.antigravity.models.implementerFallback` | `pro` | Antigravity: model tier for the last implementation attempt after 2 failed reviews. |
+| `providers.antigravity.models.<role>` | `models` | Antigravity: exact model string with thinking level (e.g. `'Gemini Neon (Medium)'`, `'Gemini Helium (Medium)'`) or model tier (`inherit`, `pro`, `flash`, `flash_lite`) per role. |
+| `providers.antigravity.models.implementerFallback` | `'Gemini Neon (Medium)'` | Antigravity: model (exact string or tier) for the last implementation attempt after 2 failed reviews. |
 
 ## Fast-path
 
