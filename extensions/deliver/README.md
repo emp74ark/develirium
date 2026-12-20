@@ -66,6 +66,10 @@ The install skill creates `.agents/config.yml` with default settings for both Cl
 ```yaml
 useWorktree: true
 
+# Optional branch overrides (commented out = fall back to profile's Base branch, then git default branch).
+# baseBranch: 'main'
+# prTargetBranch: 'release'
+
 models:
   planner: 'default'
   reviewer: 'default'

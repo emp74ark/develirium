@@ -97,6 +97,8 @@ Recommended session model: **Orchestrator** (Neon planner + Hydrogen executor), 
 | Key | Default | Effect |
 | --- | --- | --- |
 | `useWorktree` | `true` | Work in `.worktrees/<branch>`; `false` branches in the current (clean) checkout. |
+| `baseBranch` | unset | Source branch to create the feature branch from in Step 3. Falls back to the profile's `Base branch`, then the git default branch (`origin/HEAD`). |
+| `prTargetBranch` | unset | PR target branch for Step 8 review diffs/logs and Step 9 `gh pr create --base`. Falls back to the resolved `<base>`. |
 | `models.<role>` | `default` | Model per role: `planner`, `reviewer`, `implementer`. |
 | `providers.claude.models.<role>` | `models` | Claude override: aliases such as `sonnet`, `opus`, `haiku`. |
 | `providers.claude.models.implementerFallback` | `sonnet` | Claude: model for the last implementation attempt after 2 failed reviews. |
