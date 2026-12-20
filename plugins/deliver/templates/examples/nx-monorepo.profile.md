@@ -4,7 +4,7 @@
 
 - Base branch: `main`
 - Branch prefix: `acme`
-- Rules files: `AGENTS.md`, plus the `AGENTS.md` inside each app or library the task touches
+- Rules files: `AGENTS.md`, plus the `AGENTS.md` inside each app or library the task touches (list only canonical rules files and omit redirect shims)
 - Commit rules: Conventional Commits, `<type>(<scope>): <summary>`; the scope is an Nx project name; imperative, at most 72 characters
 - Attribution: none
 
