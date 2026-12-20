@@ -26,7 +26,7 @@ You are the orchestrator (Steps 1–3, 6, and 9–11): manage git and `gh`, coor
 
 ### Execution Mode
 
-1. **Subagents mode (preferred):** When your environment supports spawning subagents (`invoke_subagent`), spawn the subagent named in the table. Pass `Model` from `providers.antigravity.models.<key>` in `.agents/config.yml` (e.g. `inherit`, `pro`, `flash`, `flash_lite`; omit or use `inherit` when set to `default`). Pass paths, not contents: the absolute path of the working directory, the workflow file [workflow.md](./references/workflow.md), the profile, and the step's specific inputs.
+1. **Subagents mode (preferred):** When your environment supports spawning subagents (`invoke_subagent`), spawn the subagent named in the table. Pass `Model` from `providers.antigravity.models.<key>` in `.agents/config.yml` (e.g. `inherit`, `pro`, `flash`, `flash_lite`; omit or use `inherit` when set to `default`). Pass paths, not contents (except for `implementer` spawns, which also receive the compact **Stage Context Brief** from Step 7 of [workflow.md](./references/workflow.md)): the absolute path of the working directory, the workflow file [workflow.md](./references/workflow.md), the profile, and the step's specific inputs.
 2. **Single-agent mode (fallback):** If subagents cannot be spawned, play each role yourself: read its agent definition in `../../agents/<name>.md` first, and work strictly as that role until the step is complete. When self-reviewing (Steps 5 and 8), always re-read files from disk rather than relying on memory.
 
 `providers.antigravity.models` in `.agents/config.yml` specifies the subagent model tier (`inherit`, `pro`, `flash`, `flash_lite`): default is `pro` for planner and reviewer, `flash` for implementer, and `implementerFallback: 'pro'` for escalation after 2 failed implementation reviews.
@@ -55,16 +55,16 @@ Recommended session model: **Orchestrator** (Neon planner + Hydrogen executor). 
 6. **Approve.** Show the user the plan path, a 5-line summary of its stages, and any rejected suggestions with reasons. Ask whether to proceed to implementation and wait for confirmation. Upon approval, commit the plan as specified in the shared workflow.
 
 7. **Implement.**
-   - *Subagent:* Spawn `implementer` for one delivery stage at a time, in order, passing the working directory, the plan path, and the stage details.
+   - *Subagent:* Before the first stage, extract the compact **Stage Context Brief** once from the already-read `.agents/deliver.profile.md` (see Step 7 of [workflow.md](./references/workflow.md); commands come strictly from the profile). Spawn `implementer` for one delivery stage at a time, in order, passing the working directory, the plan path, the assigned stage heading/number (and optional line range), the brief (`Push: no`), and fallback workflow/profile paths.
    - *Fallback:* Work as the **implementer** and follow Step 7 of the shared workflow for one stage at a time.
    - On `BLOCKED`, resolve from the plan if possible, otherwise ask the user.
 
 8. **Review the implementation.**
-   - *Subagent:* First run `git fetch origin <target>` (using the resolved `<target>` from Settings). Spawn `implementation-reviewer` with the working directory, the plan path, the task text, and the resolved `<target>` branch. On `CHANGES_REQUESTED`, spawn `implementer` with the findings, then review again. After 2 failed fix rounds, spawn `implementer` once more with `Model` set to `providers.antigravity.models.implementerFallback` (when configured, e.g. `pro`). If the review still fails, show the findings to the user and stop.
+   - *Subagent:* First run `git fetch origin <target>` (using the resolved `<target>` from Settings). Spawn `implementation-reviewer` with the working directory, the plan path, the task text, and the resolved `<target>` branch. On `CHANGES_REQUESTED`, spawn `implementer` with the findings, working directory, plan path, and the same Stage Context Brief (`Push: no`), then review again. After 2 failed fix rounds, spawn `implementer` once more with the same brief (`Push: no`) and `Model` set to `providers.antigravity.models.implementerFallback` (when configured, e.g. `pro`). If the review still fails, show the findings to the user and stop.
    - *Fallback:* Work as the **implementation reviewer** and follow Step 8 of the shared workflow. Run `git fetch origin <target>` first, then freshly inspect `git diff origin/<target>...HEAD` and `git log origin/<target>..HEAD --oneline`, and run verification commands. If changes are requested, switch to **implementer** to fix and re-review.
 
 9. **Open the pull request.** Follow Step 9 of the shared workflow.
 
-10. **Watch CI.** Follow Step 10 of the shared workflow. Run `gh pr checks <pr> --watch --fail-fast` in the foreground. If it times out while checks are still pending, run it again. On a required check failure, fix it with the **implementer** (spawn subagent or play role), push, and watch again. At most 3 fix rounds.
+10. **Watch CI.** Follow Step 10 of the shared workflow. Run `gh pr checks <pr> --watch --fail-fast` in the foreground. If it times out while checks are still pending, run it again. On a required check failure, fix it with the **implementer** (in subagent mode, pass the trimmed log excerpt, working directory, plan path, and the same Stage Context Brief with `Push: yes`), push, and watch again. At most 3 fix rounds.
 
 11. **Report.** Follow Step 11 of the shared workflow. If you played the reviewer roles yourself, state in the report that the reviews were self-reviews. List the review rounds and pull request URL.

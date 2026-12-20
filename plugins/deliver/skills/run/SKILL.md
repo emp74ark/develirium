@@ -15,7 +15,7 @@ The shared workflow is below (`${CLAUDE_PLUGIN_ROOT}/workflow.md`, already loade
 !`cat ${CLAUDE_PLUGIN_ROOT}/workflow.md`
 ````
 
-You are the orchestrator. You do not plan, write code, or review code yourself. You route work to subagents, pass their results between them, talk to the user, and run git and `gh`. Keep your own context small: pass file paths to subagents, not file contents.
+You are the orchestrator. You do not plan, write code, or review code yourself. You route work to subagents, pass their results between them, talk to the user, and run git and `gh`. Keep your own context small: pass file paths to subagents, not file contents (except the compact **Stage Context Brief** passed to `deliver:implementer`).
 
 Input: `$ARGUMENTS`
 
@@ -44,7 +44,7 @@ The subagents come with this plugin. Spawn them by their namespaced type (`subag
 
 Model for each spawn: `providers.claude.models.<key>` from the settings above, else `models.<key>`. Pass it as the Agent tool's `model`. When the value is `default`, omit `model`; the subagent then runs on this session's model. The subagent files say `model: inherit`, so they take the model you pass.
 
-Run every subagent in the foreground: each step depends on the previous one. Every prompt contains the absolute working directory, tells the subagent to work only inside it, and names the inputs below plus the absolute paths of the workflow file and the profile. Pass paths, not contents.
+Run every subagent in the foreground: each step depends on the previous one. Every prompt contains the absolute working directory, tells the subagent to work only inside it, and names the inputs below plus the absolute paths of the workflow file and the profile (for `deliver:implementer`, those paths are fallback references alongside the compact **Stage Context Brief**). Pass paths, not contents except for that brief.
 
 ### Steps
 
@@ -54,10 +54,10 @@ Run every subagent in the foreground: each step depends on the previous one. Eve
 4. **Plan.** Spawn `deliver:planner` with the task text or issue number, the working directory, and the branch name. On `NEEDS_CLARIFICATION`, put the questions to the user with AskUserQuestion, then spawn the planner again with the answers. If it says the task should not be done, tell the user and stop.
 5. **Review the plan.** Spawn `deliver:plan-reviewer` with the working directory, the plan path, and the task text. On `REVISE`, spawn `deliver:planner` with the findings, then review again.
 6. **Approve.** Ask the user with AskUserQuestion, then commit the plan as the shared workflow says.
-7. **Implement.** Spawn `deliver:implementer` once per delivery stage, in order, with the working directory, the plan path, and the stage. On `BLOCKED`, resolve it from the plan if you can; otherwise ask the user.
-8. **Review the implementation.** First run `git fetch origin <target>` (using the resolved `<target>` from Settings). Spawn `deliver:implementation-reviewer` with the working directory, the plan path, the task text, and the resolved `<target>` branch. On `CHANGES_REQUESTED`, spawn `deliver:implementer` with the findings, then review again. After 2 failed rounds, spawn `deliver:implementer` once more with `model` set to `providers.claude.models.implementerFallback`. If the review still fails, show the findings to the user and stop.
+7. **Implement.** Before the first stage, extract the compact **Stage Context Brief** once from `.agents/deliver.profile.md` (read in Step 1; see Step 7 of the shared workflow; commands come strictly from the profile). Spawn `deliver:implementer` once per delivery stage, in order, with the working directory, the plan path, the assigned stage heading/number (and optional line range), and the brief (`Push: no`). On `BLOCKED`, resolve it from the plan if you can; otherwise ask the user.
+8. **Review the implementation.** First run `git fetch origin <target>` (using the resolved `<target>` from Settings). Spawn `deliver:implementation-reviewer` with the working directory, the plan path, the task text, and the resolved `<target>` branch. On `CHANGES_REQUESTED`, spawn `deliver:implementer` with the findings, working directory, plan path, and the same Stage Context Brief (`Push: no`), then review again. After 2 failed rounds, spawn `deliver:implementer` once more with the same brief (`Push: no`) and `model` set to `providers.claude.models.implementerFallback`. If the review still fails, show the findings to the user and stop.
 9. **Open the pull request.** As in the shared workflow.
-10. **Watch CI.** Run `gh pr checks <pr> --watch --fail-fast` with the Bash tool in the foreground, with `timeout: 600000`. If it times out while checks are still pending, run it again. Never run it in the background: the continuation would run on the session model, outside this skill. Fix rounds spawn `deliver:implementer` as in the shared workflow.
+10. **Watch CI.** Run `gh pr checks <pr> --watch --fail-fast` with the Bash tool in the foreground, with `timeout: 600000`. If it times out while checks are still pending, run it again. Never run it in the background: the continuation would run on the session model, outside this skill. Fix rounds spawn `deliver:implementer` with the trimmed log excerpt, working directory, plan path, and the same Stage Context Brief with `Push: yes`.
 11. **Report.** As in the shared workflow, then run:
 
     ```bash
