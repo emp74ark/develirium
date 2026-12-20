@@ -12,7 +12,23 @@ bash "$(dirname "$0")/../deliver/scripts/install.sh"
 ```
 Or execute [install.sh](../deliver/scripts/install.sh) directly with bash in the current project directory.
 
-It creates `.agents/deliver.profile.md` and `.agents/config.yml` from the plugin templates when they are missing, and adds `/.worktrees/` and `/.agents/config.local.yml` to `.gitignore`. It never overwrites a file.
+It creates `.agents/deliver.profile.md` when missing, creates `.agents/config.yml` (or merges any missing provider sections into an existing `.agents/config.yml` without overwriting existing settings), and adds `/.worktrees/` and `/.agents/config.local.yml` to `.gitignore`. It never overwrites existing files.
+
+### Antigravity model settings
+
+Default `providers.antigravity.models` uses `'Gemini Neon (Medium)'` (`planner`, `reviewer`, `implementerFallback`) and `'Gemini Helium (Medium)'` (`implementer`). Both exact `agy` model strings with thinking levels (`Low`, `Medium`, `High`, `XHigh`) and abstract tiers (`inherit`, `pro`, `flash`, `flash_lite`) are supported.
+
+Because `install.sh` never overwrites an existing `providers.antigravity` section, if `.agents/config.yml` already existed with different project settings, put your personal model overrides in `.agents/config.local.yml` (git-ignored) without modifying `.agents/config.yml`:
+
+```yaml
+providers:
+  antigravity:
+    models:
+      planner: 'Gemini Neon (Medium)'
+      reviewer: 'Gemini Neon (Medium)'
+      implementer: 'Gemini Helium (Medium)'
+      implementerFallback: 'Gemini Neon (Medium)'
+```
 
 Then inspect the project and help fill in the profile. If `.agents/deliver.profile.md` was just created:
 

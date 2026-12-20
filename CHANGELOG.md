@@ -9,6 +9,19 @@ consumer(s) it applies to. Versions follow [semver](https://semver.org):
 patch for behavior-preserving fixes, minor for backward-compatible
 additions, major for breaking changes.
 
+## 0.7.1
+
+- **Antigravity.** Supported passing exact `agy` Gemini 4 model strings with
+  thinking levels verbatim to `invoke_subagent`, updated default models to
+  `'Gemini Neon (Medium)'` for `planner`, `reviewer`, and
+  `implementerFallback` and `'Gemini Helium (Medium)'` for `implementer`
+  (keeping abstract tiers `inherit`, `pro`, `flash`, `flash_lite` supported),
+  and updated `/deliver:install` and `README.md` setup instructions with
+  `.agents/config.local.yml` override guidance.
+- **All consumers.** Synced `providers.antigravity` defaults into all
+  `config.example.yml` templates and updated `workflow.md` Settings
+  documentation.
+
 ## 0.7.0
 
 - **All consumers.** Added a lightweight fast-path for small, self-contained

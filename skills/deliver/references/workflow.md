@@ -37,7 +37,7 @@ Stop and ask the user when a loop reaches its limit. Do not lower the bar to get
 | `baseBranch`                                  | unset     | Optional source branch to create the feature branch from in Step 3. Unset falls back to the profile's `Base branch`, then the git default branch (`origin/HEAD`). |
 | `prTargetBranch`                              | unset     | Optional PR target branch for Step 8 review diffs/logs and Step 9 `gh pr create --base`. Unset falls back to the resolved `<base>`. |
 | `models.<role>`                               | `default` | Model per role (`planner`, `reviewer`, `implementer`). `default` means the provider's session model.                   |
-| `providers.<name>.models.<role>`              | `models`  | Per-provider override. Claude takes model names or aliases, Junie a reasoning-depth hint (`low`, `medium`, `high`), Antigravity a model tier (`inherit`, `pro`, `flash`, `flash_lite`). |
+| `providers.<name>.models.<role>`              | `models`  | Per-provider override. Claude takes model names or aliases, Junie a reasoning-depth hint (`low`, `medium`, `high`), Antigravity an exact model string with thinking level (e.g. `Gemini Neon (Medium)`, `Gemini Helium (Medium)`) or a model tier (`inherit`, `pro`, `flash`, `flash_lite`). |
 | `providers.<name>.models.implementerFallback` | unset     | Claude (`providers.claude.models.implementerFallback`) and Antigravity (`providers.antigravity.models.implementerFallback`): model for the last implementation attempt after 2 failed reviews. |
 
 Branch resolution (resolved once in Step 1; `.agents/config.local.yml` overrides `.agents/config.yml`, and empty or unset values fall through):
