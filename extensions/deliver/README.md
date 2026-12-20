@@ -95,9 +95,17 @@ Invoke the skill in a Junie session:
 
 ```
 /deliver 42
+/deliver --quick 42
+/deliver --full 42
 /deliver https://github.com/org/repo/issues/42
 /deliver Add rate limiting to the API
 ```
+
+## Fast-path
+
+Small, self-contained tasks can skip plan file persistence (Step 4) and plan review (Step 5). In Step 2, lightweight text-only triage enters fast-path automatically when all 5 criteria clearly hold: 1–2 files, single package/project, no schema/API/security/architecture changes, clear acceptance criteria, and no extra required specs/ADRs. Pass `--quick` to request fast-path when uncertain (hard guardrails still apply) or `--full` to force the full pipeline (flags are read from invocation arguments only, never from issue text).
+
+Step 6 inline confirmation, a single Step 7 `implementer` pass, Step 8 implementation self-review, Step 9 PR creation (`Mode: fast-path (no plan file)`), and Step 10 CI watching still run; if scope grows past fast-path limits, work stops without committing and escalates to Step 4 on the same branch. See [skills/deliver/references/workflow.md](skills/deliver/references/workflow.md) as the canonical specification.
 
 ## Safety
 

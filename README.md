@@ -31,6 +31,8 @@ It copies the profile template into `.agents/deliver.profile.md` (skipping if it
 
 ```
 /deliver:run 42
+/deliver:run --quick 42
+/deliver:run --full 42
 /deliver:run https://github.com/org/repo/issues/42
 /deliver:run Add rate limiting to the API
 ```
@@ -61,6 +63,8 @@ Invoke the skill in a Junie session:
 
 ```
 /deliver 42
+/deliver --quick 42
+/deliver --full 42
 /deliver https://github.com/org/repo/issues/42
 /deliver Add rate limiting to the API
 ```
@@ -85,6 +89,8 @@ Run `/deliver:install` in Antigravity (or run `bash skills/deliver/scripts/insta
 
 ```
 /deliver 123
+/deliver --quick 123
+/deliver --full 123
 /deliver add a --dry-run flag to the export command
 ```
 
@@ -105,6 +111,17 @@ Recommended session model: **Orchestrator** (Neon planner + Hydrogen executor), 
 | `providers.junie.models.<role>` | `models` | Junie: reasoning-depth hint (`low`, `medium`, `high`) per role. |
 | `providers.antigravity.models.<role>` | `models` | Antigravity: model tier (`inherit`, `pro`, `flash`, `flash_lite`) per role. |
 | `providers.antigravity.models.implementerFallback` | `pro` | Antigravity: model tier for the last implementation attempt after 2 failed reviews. |
+
+## Fast-path
+
+Small, self-contained tasks can skip full plan file persistence (Step 4) and `plan-reviewer` (Step 5) while keeping user confirmation, implementation review, PR creation, and CI watching.
+
+- **Automatic Step 2 triage (text-only):** Selected automatically when the task/issue text clearly meets all 5 criteria: 1–2 files, single package/project, no schema/migration/API/contract/auth/security/architecture changes, clear acceptance criteria, and no extra required specs/ADRs. Uncertainty defaults to the full pipeline.
+- **Flags (invocation only, never parsed from issue text):** `--quick` requests fast-path even when Step 2 is uncertain (still guarded against hard scope violations); `--full` forces the full pipeline and bypasses automatic fast-path detection.
+- **Kept steps:** Step 6 inline confirmation (target files, acceptance criteria, verification commands), a single Step 7 `implementer` pass, mandatory Step 8 `implementation-reviewer`, Step 9 PR creation (omitting the plan link and adding `Mode: fast-path (no plan file)`), and Step 10 CI watching.
+- **Escalation:** If scope grows beyond fast-path limits during Step 7 or Step 8 fix rounds, `implementer` stops without committing (`BLOCKED` / `Escalate: full-pipeline`) and the orchestrator transitions to Step 4 on the same branch.
+
+See `workflow.md` (`plugins/deliver/workflow.md`, `extensions/deliver/skills/deliver/references/workflow.md`, or `skills/deliver/references/workflow.md`) as the canonical specification.
 
 ## Layout
 
