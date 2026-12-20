@@ -9,6 +9,27 @@ consumer(s) it applies to. Versions follow [semver](https://semver.org):
 patch for behavior-preserving fixes, minor for backward-compatible
 additions, major for breaking changes.
 
+## 0.6.2
+
+- **Claude Code and Antigravity.** Added a compact **Stage Context Brief**
+  extracted once by the orchestrator from `.agents/deliver.profile.md`
+  (commands strictly from the profile, commit format and attribution rule,
+  implementation-relevant review checklist constraints, `Push` flag, and
+  fallback workflow/profile paths) and passed directly to `implementer`
+  spawns across Step 7 stages, Step 8 fix rounds (including
+  `implementerFallback`), and Step 10 CI fix rounds. Updated both
+  `implementer.md` definitions with a compact mirror of Step 7's execution
+  contract so `implementer` stages skip re-reading `workflow.md` and
+  `.agents/deliver.profile.md` in full, scope reads to their assigned stage
+  and referenced files, and only load subsystem `AGENTS.md` or testing/UI
+  docs when referenced or missing conventions. Full-context reading stays
+  unchanged for `planner`, `plan-reviewer`, and `implementation-reviewer`.
+- **All consumers.** Updated `workflow.md` Step 4 to capture stage-specific
+  conventions from subsystem rules/docs (or point to the exact doc/section)
+  and aligned `## Roles`, Step 7, Step 8, and Step 10 with the Stage
+  Context Brief (Junie runs single-agent in one context and reuses its
+  already-loaded profile and workflow).
+
 ## 0.6.1
 
 - **All consumers.** Updated `/deliver:install` instructions (Claude Code,
